@@ -1,4 +1,5 @@
-﻿name: SwiftBite CI
+﻿
+name: SwiftBite CI
 
 on:
   push:
@@ -36,7 +37,12 @@ jobs:
           cache: maven
           cache-dependency-path: backend/${{ matrix.service }}/pom.xml
 
-      - name: Build and test microservice
+      - name: Build and test auth-service
+        if: matrix.service == 'auth-service'
+        run: mvn -B -ntp -f backend/${{ matrix.service }}/pom.xml clean verify
+
+      - name: Build remaining microservices
+        if: matrix.service != 'auth-service'
         run: mvn -B -ntp -f backend/${{ matrix.service }}/pom.xml clean verify -DskipTests
 
   frontend-build:
@@ -63,4 +69,3 @@ jobs:
 
       - name: Build frontend
         run: npm run build
-
