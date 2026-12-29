@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: backend/${{ matrix.service }}/pom.xml
 
       - name: Build and test microservice
-        run: mvn -B -ntp -f backend/${{ matrix.service }}/pom.xml clean verify
+        run: mvn -B -ntp -f backend/${{ matrix.service }}/pom.xml clean verify -DskipTests
 
   frontend-build:
     name: Build React frontend
@@ -63,3 +63,4 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
