@@ -1,0 +1,159 @@
+services:
+
+  # 1. Eureka Discovery Server
+  discovery-server:
+    image: swiftbite-discovery-server:1.0
+    pull_policy: never
+    container_name: swiftbite-discovery
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 2. API Gateway
+  api-gateway:
+    image: swiftbite-api-gateway:1.0
+    pull_policy: never
+    container_name: swiftbite-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 3. Auth Service
+  auth-service:
+    image: swiftbite-auth-service:1.0
+    pull_policy: never
+    container_name: swiftbite-auth
+    ports:
+      - "8081:8081"
+    environment:
+      DB_URL: jdbc:mysql://host.docker.internal:3306/swiftbite_auth
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 4. User Service
+  user-service:
+    image: swiftbite-user-service:1.0
+    pull_policy: never
+    container_name: swiftbite-user
+    ports:
+      - "8082:8082"
+    environment:
+      DB_URL: jdbc:mysql://host.docker.internal:3306/swiftbite_user
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 5. Restaurant Service
+  restaurant-service:
+    image: swiftbite-restaurant-service:1.0
+    pull_policy: never
+    container_name: swiftbite-restaurant
+    ports:
+      - "8083:8083"
+    environment:
+      DB_URL: jdbc:mysql://host.docker.internal:3306/swiftbite_restaurant
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 6. Menu Service
+  menu-service:
+    image: swiftbite-menu-service:1.0
+    pull_policy: never
+    container_name: swiftbite-menu
+    ports:
+      - "8084:8084"
+    environment:
+      MONGODB_URI: mongodb://host.docker.internal:27017/menu_db
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 7. Order Service
+  order-service:
+    image: swiftbite-order-service:1.0
+    pull_policy: never
+    container_name: swiftbite-order
+    ports:
+      - "8085:8085"
+    environment:
+      DB_URL: jdbc:mysql://host.docker.internal:3306/swiftbite_order
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?INTERNAL_SERVICE_SECRET is not set}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+  # 8. Delivery Service
+  delivery-service:
+    image: swiftbite-delivery-service:1.0
+    pull_policy: never
+    container_name: swiftbite-delivery
+    ports:
+      - "8086:8086"
+    environment:
+      DB_URL: jdbc:mysql://host.docker.internal:3306/swiftbite_delivery
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is not set}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:?INTERNAL_SERVICE_SECRET is not set}
+      EUREKA_SERVER_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+    # 9. React Frontend
+  frontend:
+    image: swiftbite-frontend:1.0
+    pull_policy: never
+    container_name: swiftbite-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+    networks:
+      - swiftbite-network
+
+networks:
+  swiftbite-network:
+    external: true
